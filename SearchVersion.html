@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>TabNest</title>
+
+  <style>
+    /* ---------- THEME (Black / Navy / Grey) + FULLSCREEN + BIG UI ---------- */
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #0b1220; /* deep navy */
+      color: #e5e7eb;
+    }
+
+    /* Fullscreen canvas */
+    .page {
+      width: 100vw;
+      min-height: 100vh;
+      padding: 40px;
+      box-sizing: border-box;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 44px;
+    }
+
+    .logo-area h1 {
+      margin: 0;
+      font-size: 52px;
+      color: #e5e7eb;
+      letter-spacing: 0.2px;
+    }
+
+    .logo-area p {
+      margin-top: 8px;
+      color: #9ca3af;
+      font-size: 18px;
+      line-height: 1.4;
+      max-width: 520px;
+    }
+
+    .right-header {
+      text-align: right;
+      width: 520px;
+    }
+
+    /* ---------- Search ---------- */
+    .search-row {
+      display: flex;
+      justify-content: flex-end;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .search-row input {
+      padding: 14px 14px;
+      width: 360px;
+      border-radius: 14px;
+      border: 1px solid #334155;
+      outline: none;
+      background: #020617; /* near black */
+      color: #e5e7eb;
+      box-sizing: border-box;
+      font-size: 18px;
+    }
+
+    .search-row button {
+      padding: 14px 20px;
+      border-radius: 14px;
+      border: 1px solid #334155;
+      background: #020617;
+      color: #e5e7eb;
+      cursor: pointer;
+      font-size: 18px;
+    }
+
+    .search-row button:hover {
+      background: #111827;
+    }
+
+    .search-results {
+      background: #020617;
+      border: 1px solid #334155;
+      border-radius: 18px;
+      padding: 10px;
+      display: none;
+      text-align: left;
+      box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45);
+      max-height: 320px;
+      overflow-y: auto;
+    }
+
+    .result-item {
+      padding: 12px 14px;
+      border-radius: 14px;
+      cursor: pointer;
+      font-size: 15px;
+      color: #e5e7eb;
+    }
+
+    .result-item:hover {
+      background: #1e293b;
+    }
+
+    .result-small {
+      color: #9ca3af;
+      font-size: 13px;
+      margin-top: 5px;
+    }
+
+    /* ---------- Add Session ---------- */
+    .add-session-title {
+      font-weight: bold;
+      margin-top: 18px;
+      margin-bottom: 10px;
+      color: #e5e7eb;
+      font-size: 18px;
+      letter-spacing: 0.2px;
+    }
+
+    .add-session-panel {
+      background: #020617;
+      border: 1px solid #334155;
+      padding: 20px;
+      border-radius: 24px;
+      width: 520px;
+      font-size: 16px;
+      box-sizing: border-box;
+      display: inline-block;
+      text-align: left;
+    }
+
+    .add-session-panel label {
+      display: block;
+      margin-top: 14px;
+      margin-bottom: 8px;
+      color: #cbd5e1;
+      font-size: 16px;
+    }
+
+    .add-session-panel input,
+    .add-session-panel select {
+      width: 100%;
+      padding: 14px;
+      box-sizing: border-box;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      outline: none;
+      background: #020617;
+      color: #e5e7eb;
+      font-size: 16px;
+    }
+
+    .add-session-panel button {
+      margin-top: 16px;
+      float: right;
+      padding: 14px 22px;
+      border-radius: 16px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #e5e7eb;
+      cursor: pointer;
+      font-size: 18px;
+    }
+
+    .add-session-panel button:hover {
+      background: #334155;
+    }
+
+    .error-text {
+      color: #f87171;
+      font-size: 13px;
+      margin-top: 12px;
+      min-height: 16px;
+    }
+
+    /* ---------- Cards ---------- */
+    .cards-area {
+      margin-top: 44px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
+      gap: 28px;
+    }
+
+    .card {
+      background: #020617;
+      border: 1px solid #334155;
+      border-radius: 24px;
+      padding: 22px;
+      box-sizing: border-box;
+      min-height: 240px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      font-size: 14px;
+    }
+
+    .card-header-left {
+      color: #9ca3af;
+      font-size: 14px;
+      letter-spacing: 0.1px;
+    }
+
+    .card-header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .card-header-title {
+      font-weight: bold;
+      color: #e5e7eb;
+      font-size: 20px;
+    }
+
+    .websites-list {
+      margin-bottom: 16px;
+    }
+
+    .website-box {
+      background: #0b1220;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      padding: 12px 12px;
+      margin-top: 10px;
+      font-size: 15px;
+      color: #e5e7eb;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .more-text {
+      font-size: 13px;
+      margin-top: 12px;
+      color: #9ca3af;
+      font-style: italic;
+    }
+
+    .card-buttons {
+      display: flex;
+      gap: 14px;
+    }
+
+    .card-buttons button {
+      flex: 1;
+      padding: 16px 14px;
+      border-radius: 18px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #e5e7eb;
+      cursor: pointer;
+      font-size: 18px;
+    }
+
+    .card-buttons button:hover {
+      background: #334155;
+    }
+
+    /* Delete button */
+    .delete-btn {
+      background: #ffffff;
+      color: #fecaca;
+      border: none;
+      border-radius: 16px;
+      padding: 10px 16px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    .delete-btn:hover {
+      background: #991b1b;
+    }
+
+    /* ---------- Dialog ---------- */
+    .dialog-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.60);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+    }
+
+    .dialog {
+      background: #020617;
+      border-radius: 26px;
+      padding: 26px 26px 18px;
+      width: 560px;
+      box-sizing: border-box;
+      border: 1px solid #334155;
+      color: #e5e7eb;
+    }
+
+    .dialog-title {
+      text-align: center;
+      font-size: 22px;
+      margin-bottom: 16px;
+      color: #e5e7eb;
+    }
+
+    .dialog label {
+      display: block;
+      margin-top: 12px;
+      margin-bottom: 6px;
+      font-size: 16px;
+      color: #cbd5e1;
+    }
+
+    .dialog input,
+    .dialog select {
+      width: 100%;
+      padding: 14px;
+      box-sizing: border-box;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      outline: none;
+      background: #020617;
+      color: #e5e7eb;
+      font-size: 16px;
+    }
+
+    .dialog-error {
+      color: #f87171;
+      font-size: 13px;
+      margin-top: 12px;
+      min-height: 16px;
+    }
+
+    .dialog-buttons {
+      margin-top: 18px;
+      display: flex;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .dialog-buttons button {
+      padding: 14px 20px;
+      min-width: 160px;
+      border-radius: 18px;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #e5e7eb;
+      cursor: pointer;
+      font-size: 18px;
+    }
+
+    .dialog-buttons button:hover {
+      background: #334155;
+    }
+
+    /* Validation */
+    .invalid {
+      border: 2px solid #dc2626 !important;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page">
+
+    <!-- HEADER -->
+    <div class="header">
+      <div class="logo-area">
+        <h1>TabNest</h1>
+        <p>Save, re-open, and manage libraries of tabs across different subjects without slowing your laptop down.</p>
+      </div>
+
+      <div class="right-header">
+        <div class="search-row">
+          <input id="searchInput" type="text" placeholder="Search URL…" />
+          <button id="searchBtn" type="button">Search</button>
+        </div>
+        <div id="searchResults" class="search-results"></div>
+
+        <div class="add-session-title">Add Session</div>
+        <div class="add-session-panel">
+          <label for="sessionName">Session Name:</label>
+          <input id="sessionName" type="text" />
+
+          <label for="sessionDesc">Session Description:</label>
+          <input id="sessionDesc" type="text" />
+
+          <label for="sessionColor">Color Tag:</label>
+          <select id="sessionColor">
+            <option value="">Choose…</option>
+            <option value="Blue">Blue</option>
+            <option value="Green">Green</option>
+            <option value="Red">Red</option>
+            <option value="Yellow">Yellow</option>
+            <option value="Purple">Purple</option>
+          </select>
+
+          <div id="sessionError" class="error-text"></div>
+          <button type="button" onclick="addSession()">Add</button>
+          <div style="clear: both;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SESSION CARDS -->
+    <div id="cardsArea" class="cards-area"></div>
+
+  </div>
+
+  <!-- ADD WEBSITE DIALOG -->
+  <div id="dialogBackdrop" class="dialog-backdrop">
+    <div class="dialog">
+      <div class="dialog-title">Add a Website</div>
+
+      <label for="dialogSessionSelect">Choose Library…</label>
+      <select id="dialogSessionSelect"></select>
+
+      <label for="dialogUrl">Website URL…</label>
+      <input id="dialogUrl" type="text" />
+
+      <label for="dialogLabel">Rename (optional)…</label>
+      <input id="dialogLabel" type="text" />
+
+      <div id="dialogError" class="dialog-error"></div>
+
+      <div class="dialog-buttons">
+        <button type="button" onclick="closeDialog()">Cancel</button>
+        <button type="button" onclick="confirmAddWebsite()">Add Website</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ----------------- Data Model -----------------
+    // sessions = [
+    //   { id, name, description, color, websites: [ { url, label } ] }
+    // ]
+    var sessions = [];
+    var dialogSessionId = null;
+
+    // ----------------- Storage -----------------
+    function loadSessions() {
+      var raw = localStorage.getItem("tabnest_sessions");
+      if (!raw) { sessions = []; return; }
+      try {
+        var parsed = JSON.parse(raw);
+        sessions = Array.isArray(parsed) ? parsed : [];
+      } catch (e) {
+        sessions = [];
+      }
+    }
+
+    function saveSessions() {
+      localStorage.setItem("tabnest_sessions", JSON.stringify(sessions));
+    }
+
+    // ----------------- Helpers -----------------
+    function newId() {
+      return "sess-" + Date.now() + "-" + Math.floor(Math.random() * 1000);
+    }
+
+    function ensureHttp(url) {
+      url = (url || "").trim();
+      if (!url) return "";
+      if (url.indexOf("http://") !== 0 && url.indexOf("https://") !== 0) {
+        return "https://" + url;
+      }
+      return url;
+    }
+
+    // Simple URL rule: no spaces + contains a dot
+    function isSimpleValidUrl(url) {
+      if (!url) return false;
+      if (url.indexOf(" ") !== -1) return false;
+      if (url.indexOf(".") === -1) return false;
+      return true;
+    }
+
+    function findSessionById(id) {
+      for (var i = 0; i < sessions.length; i++) {
+        if (sessions[i].id === id) return sessions[i];
+      }
+      return null;
+    }
+
+    function escapeHtml(str) {
+      return (str || "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    // ----------------- Add Session -----------------
+    function addSession() {
+      var nameInput = document.getElementById("sessionName");
+      var descInput = document.getElementById("sessionDesc");
+      var colorSelect = document.getElementById("sessionColor");
+      var errorBox = document.getElementById("sessionError");
+
+      var name = nameInput.value.trim();
+      var desc = descInput.value.trim();
+      var color = colorSelect.value;
+
+      errorBox.textContent = "";
+      nameInput.classList.remove("invalid");
+      colorSelect.classList.remove("invalid");
+
+      var valid = true;
+
+      if (!name) {
+        valid = false;
+        errorBox.textContent = "Session name cannot be empty.";
+        nameInput.classList.add("invalid");
+      }
+
+      if (!color) {
+        valid = false;
+        if (errorBox.textContent) errorBox.textContent += " Choose a color tag.";
+        else errorBox.textContent = "Choose a color tag.";
+        colorSelect.classList.add("invalid");
+      }
+
+      if (!valid) return;
+
+      // prevent duplicates (case-insensitive)
+      for (var i = 0; i < sessions.length; i++) {
+        if ((sessions[i].name || "").toLowerCase() === name.toLowerCase()) {
+          errorBox.textContent = "Session with this name already exists.";
+          nameInput.classList.add("invalid");
+          return;
+        }
+      }
+
+      sessions.push({
+        id: newId(),
+        name: name,
+        description: desc,
+        color: color,
+        websites: []
+      });
+
+      saveSessions();
+      nameInput.value = "";
+      descInput.value = "";
+      colorSelect.value = "";
+
+      renderCards();
+      runSearch();
+    }
+
+    // ----------------- Delete Session -----------------
+    function deleteSession(sessionId) {
+      var s = findSessionById(sessionId);
+      if (!s) return;
+
+      var ok = confirm("Delete session '" + s.name + "' and all its websites?");
+      if (!ok) return;
+
+      sessions = sessions.filter(function(x) { return x.id !== sessionId; });
+      saveSessions();
+      renderCards();
+      runSearch();
+    }
+
+    // ----------------- Open Set -----------------
+    // Attempt to open ALL tabs. If popup blocker blocks many, open Launch Pad fallback.
+    function openSessionTabs(sessionId) {
+      var s = findSessionById(sessionId);
+      if (!s || !Array.isArray(s.websites) || s.websites.length === 0) {
+        alert("This session has no websites yet.");
+        return;
+      }
+
+      var urls = [];
+      for (var i = 0; i < s.websites.length; i++) {
+        var u = ensureHttp(s.websites[i].url);
+        if (u) urls.push(u);
+      }
+
+      if (urls.length === 0) {
+        alert("No valid URLs found in this session.");
+        return;
+      }
+
+      var opened = 0;
+      for (var j = 0; j < urls.length; j++) {
+        var w = window.open(urls[j], "_blank");
+        if (w) opened++;
+      }
+
+      if (opened < urls.length) {
+        openLaunchPad(s.name, urls, opened);
+      }
+    }
+
+    // Launch Pad: one tab containing all links + Open All button
+    function openLaunchPad(sessionName, urls, openedCount) {
+      var pad = window.open("", "_blank");
+      if (!pad) {
+        alert("Your browser blocked popups. Allow popups for this page and try again.");
+        return;
+      }
+
+      var linksHtml = "";
+      for (var i = 0; i < urls.length; i++) {
+        linksHtml +=
+          '<a href="' + urls[i] + '" target="_blank" ' +
+          'style="display:block;padding:14px;border:1px solid #334155;border-radius:16px;margin:12px 0;text-decoration:none;color:#e5e7eb;background:#020617;font-size:15px;">' +
+          urls[i] + '</a>';
+      }
+
+      var doc =
+        '<!DOCTYPE html><html><head><meta charset="UTF-8" />' +
+        '<title>TabNest Launch Pad</title>' +
+        '<style>' +
+        'body{font-family:Arial,sans-serif;padding:24px;background:#0b1220;color:#e5e7eb;}' +
+        '.note{background:#020617;border:1px solid #334155;padding:16px;border-radius:18px;margin-bottom:18px;}' +
+        '.small{color:#9ca3af;font-size:13px;margin-top:8px;}' +
+        'button{padding:14px 18px;border-radius:18px;border:1px solid #334155;background:#1e293b;color:#e5e7eb;cursor:pointer;font-size:16px;}' +
+        'button:hover{background:#334155;}' +
+        'h2{margin-top:0;font-size:28px;}' +
+        '</style></head><body>' +
+        '<h2>TabNest Launch Pad</h2>' +
+        '<div class="note"><div><strong>Popup blocker detected.</strong></div>' +
+        '<div class="small">Opened ' + openedCount + ' of ' + urls.length +
+        '. Allow popups for this page, then click “Open All”.</div></div>' +
+        '<button id="openAllBtn">Open All (' + urls.length + ')</button>' +
+        '<div class="small">If it still blocks, allow popups and click again.</div>' +
+        '<h3 style="margin-top:22px;font-size:18px;">' + escapeHtml(sessionName) + ' links</h3>' +
+        linksHtml +
+        '<script>' +
+        'var urls=' + JSON.stringify(urls) + ';' +
+        'document.getElementById("openAllBtn").addEventListener("click",function(){' +
+        'var opened=0;for(var i=0;i<urls.length;i++){var w=window.open(urls[i],"_blank");if(w) opened++;}' +
+        'if(opened<urls.length){alert("Still blocked. Please allow popups for this page and click Open All again.");}' +
+        '});' +
+        '<\/script>' +
+        '</body></html>';
+
+      pad.document.open();
+      pad.document.write(doc);
+      pad.document.close();
+    }
+
+    // ----------------- Render Cards -----------------
+    function renderCards() {
+      var container = document.getElementById("cardsArea");
+      container.innerHTML = "";
+
+      if (sessions.length === 0) {
+        var msg = document.createElement("div");
+        msg.textContent = "No sessions yet. Use the Add Session panel to create one.";
+        msg.style.color = "#9ca3af";
+        msg.style.fontSize = "15px";
+        container.appendChild(msg);
+        return;
+      }
+
+      for (var i = 0; i < sessions.length; i++) {
+        var s = sessions[i];
+
+        var card = document.createElement("div");
+        card.className = "card";
+
+        var header = document.createElement("div");
+        header.className = "card-header";
+
+        var left = document.createElement("div");
+        left.className = "card-header-left";
+        left.textContent = "Session Name";
+
+        var right = document.createElement("div");
+        right.className = "card-header-right";
+
+        var nameSpan = document.createElement("span");
+        nameSpan.className = "card-header-title";
+        nameSpan.textContent = s.name || "(Unnamed)";
+
+        var delBtn = document.createElement("button");
+        delBtn.className = "delete-btn";
+        delBtn.textContent = "✖";
+        (function(sessionId) {
+          delBtn.onclick = function() { deleteSession(sessionId); };
+        })(s.id);
+
+        right.appendChild(nameSpan);
+        right.appendChild(delBtn);
+
+        header.appendChild(left);
+        header.appendChild(right);
+        card.appendChild(header);
+
+        var list = document.createElement("div");
+        list.className = "websites-list";
+
+        var ws = Array.isArray(s.websites) ? s.websites : [];
+        if (ws.length === 0) {
+          var empty = document.createElement("div");
+          empty.textContent = "(No websites yet)";
+          empty.style.fontSize = "15px";
+          empty.style.color = "#9ca3af";
+          list.appendChild(empty);
+        } else {
+          var maxShow = 3;
+          for (var j = 0; j < ws.length && j < maxShow; j++) {
+            var w = ws[j];
+            var box = document.createElement("div");
+            box.className = "website-box";
+            box.textContent = (w.label || w.url) + " (" + w.url + ")";
+            list.appendChild(box);
+          }
+          if (ws.length > maxShow) {
+            var more = document.createElement("div");
+            more.className = "more-text";
+            more.textContent = "+" + (ws.length - maxShow) + " more…";
+            list.appendChild(more);
+          }
+        }
+
+        card.appendChild(list);
+
+        var btnRow = document.createElement("div");
+        btnRow.className = "card-buttons";
+
+        (function(sessionId) {
+          var openBtn = document.createElement("button");
+          openBtn.textContent = "Open set";
+          openBtn.onclick = function() { openSessionTabs(sessionId); };
+
+          var addWebBtn = document.createElement("button");
+          addWebBtn.textContent = "Add Website";
+          addWebBtn.onclick = function() { openDialog(sessionId); };
+
+          btnRow.appendChild(openBtn);
+          btnRow.appendChild(addWebBtn);
+        })(s.id);
+
+        card.appendChild(btnRow);
+        container.appendChild(card);
+      }
+    }
+
+    // ----------------- Add Website Dialog -----------------
+    function openDialog(preselectedId) {
+      dialogSessionId = preselectedId || null;
+
+      var backdrop = document.getElementById("dialogBackdrop");
+      var select = document.getElementById("dialogSessionSelect");
+      var urlInput = document.getElementById("dialogUrl");
+      var labelInput = document.getElementById("dialogLabel");
+      var errorBox = document.getElementById("dialogError");
+
+      select.innerHTML = "";
+
+      var placeholder = document.createElement("option");
+      placeholder.value = "";
+      placeholder.textContent = "Choose Library…";
+      select.appendChild(placeholder);
+
+      for (var i = 0; i < sessions.length; i++) {
+        var opt = document.createElement("option");
+        opt.value = sessions[i].id;
+        opt.textContent = sessions[i].name;
+        if (dialogSessionId && sessions[i].id === dialogSessionId) opt.selected = true;
+        select.appendChild(opt);
+      }
+
+      urlInput.value = "";
+      labelInput.value = "";
+      errorBox.textContent = "";
+      select.classList.remove("invalid");
+      urlInput.classList.remove("invalid");
+
+      backdrop.style.display = "flex";
+    }
+
+    function closeDialog() {
+      document.getElementById("dialogBackdrop").style.display = "none";
+    }
+
+    function confirmAddWebsite() {
+      var select = document.getElementById("dialogSessionSelect");
+      var urlInput = document.getElementById("dialogUrl");
+      var labelInput = document.getElementById("dialogLabel");
+      var errorBox = document.getElementById("dialogError");
+
+      var sessionId = select.value;
+      var url = urlInput.value.trim();
+      var label = labelInput.value.trim();
+
+      errorBox.textContent = "";
+      select.classList.remove("invalid");
+      urlInput.classList.remove("invalid");
+
+      var valid = true;
+
+      if (!sessionId) {
+        valid = false;
+        errorBox.textContent = "Please Select Library";
+        select.classList.add("invalid");
+      }
+
+      if (!isSimpleValidUrl(url)) {
+        valid = false;
+        if (errorBox.textContent) errorBox.textContent += "  Enter Valid URL";
+        else errorBox.textContent = "Enter Valid URL";
+        urlInput.classList.add("invalid");
+      }
+
+      if (!valid) return;
+
+      var s = findSessionById(sessionId);
+      if (!s) {
+        alert("Selected session no longer exists.");
+        return;
+      }
+
+      var finalUrl = ensureHttp(url);
+      var finalLabel = label ? label : finalUrl;
+
+      if (!Array.isArray(s.websites)) s.websites = [];
+      s.websites.push({ url: finalUrl, label: finalLabel });
+
+      saveSessions();
+      renderCards();
+      runSearch();
+      closeDialog();
+    }
+
+    // ----------------- Search -----------------
+    function runSearch() {
+      var input = document.getElementById("searchInput");
+      var box = document.getElementById("searchResults");
+      var q = (input.value || "").trim().toLowerCase();
+
+      box.innerHTML = "";
+
+      if (!q) { box.style.display = "none"; return; }
+
+      var results = [];
+
+      for (var i = 0; i < sessions.length; i++) {
+        var s = sessions[i];
+        var sessionName = (s.name || "");
+
+        if (sessionName.toLowerCase().indexOf(q) !== -1) {
+          results.push({
+            title: "Session: " + sessionName,
+            subtitle: "Open all tabs in this session",
+            action: (function(sessionId) {
+              return function() { openSessionTabs(sessionId); };
+            })(s.id)
+          });
+        }
+
+        var ws = Array.isArray(s.websites) ? s.websites : [];
+        for (var j = 0; j < ws.length; j++) {
+          var w = ws[j];
+          var label = (w.label || "");
+          var url = (w.url || "");
+          var hay = (label + " " + url).toLowerCase();
+
+          if (hay.indexOf(q) !== -1) {
+            results.push({
+              title: label ? label : url,
+              subtitle: sessionName + " • " + url,
+              action: (function(u) {
+                return function() { window.open(ensureHttp(u), "_blank"); };
+              })(url)
+            });
+          }
+        }
+      }
+
+      if (results.length === 0) {
+        var none = document.createElement("div");
+        none.className = "result-item";
+        none.textContent = "No results found.";
+        none.style.cursor = "default";
+        box.appendChild(none);
+        box.style.display = "block";
+        return;
+      }
+
+      var maxResults = 12;
+      for (var k = 0; k < results.length && k < maxResults; k++) {
+        (function(item) {
+          var row = document.createElement("div");
+          row.className = "result-item";
+
+          var t = document.createElement("div");
+          t.textContent = item.title;
+
+          var sub = document.createElement("div");
+          sub.className = "result-small";
+          sub.textContent = item.substitute;
+
+          row.appendChild(t);
+          row.appendChild(sub);
+
+          row.onclick = function() { item.action(); };
+
+          box.appendChild(row);
+        })(results[k]);
+      }
+
+      box.style.display = "block";
+    }
+
+    document.getElementById("searchBtn").addEventListener("click", runSearch);
+    document.getElementById("searchInput").addEventListener("input", runSearch);
+
+    document.addEventListener("click", function(e) {
+      var input = document.getElementById("searchInput");
+      var btn = document.getElementById("searchBtn");
+      var box = document.getElementById("searchResults");
+      if (e.target !== input && e.target !== btn && e.target !== box && !box.contains(e.target)) {
+        box.style.display = "none";
+      }
+    });
+
+    // ----------------- Init -----------------
+    loadSessions();
+    renderCards();
+  </script>
+</body>
+</html>
